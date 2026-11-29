@@ -60,6 +60,21 @@ export function useProviders() {
   })
 }
 
+export function useDemoLogin() {
+  const qc = useQueryClient()
+  return useMutation({
+    meta: { expectsUnauthorized: true },
+    mutationFn: async () => {
+      await api<Detail>('/auth/demo', { method: 'POST' })
+      return api<User>('/auth/me')
+    },
+    onSuccess: (user) => {
+      qc.clear()
+      qc.setQueryData(keys.me, user)
+    },
+  })
+}
+
 export function useLogin() {
   const qc = useQueryClient()
   return useMutation({

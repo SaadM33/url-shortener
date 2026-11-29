@@ -5,14 +5,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
 
 import { API_URL } from '@/api/client'
-import { useLogin, useProviders } from '@/api/queries'
+import { useDemoLogin, useLogin, useProviders } from '@/api/queries'
 import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/buttonClass'
 import { FormError } from '@/components/ui/Feedback'
 import { Field, Input } from '@/components/ui/Field'
 import { useTitle } from '@/hooks/useTitle'
 import { AuthCard } from '@/layouts/AuthLayout'
-import { applyServerErrors } from '@/lib/forms'
+import { applyServerErrors, errorMessage } from '@/lib/forms'
 import { safeNext } from '@/lib/safeNext'
 
 const schema = z.object({
@@ -42,6 +42,7 @@ export default function Login() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const login = useLogin()
+  const demo = useDemoLogin()
   const { data: providers } = useProviders()
   const [formError, setFormError] = useState<string | null>(callbackErrors[params.get('error') ?? ''] ?? null)
 
@@ -56,6 +57,16 @@ export default function Login() {
       setFormError(applyServerErrors(err, setError, ['email', 'password']))
     }
   })
+
+  async function onDemo() {
+    setFormError(null)
+    try {
+      await demo.mutateAsync()
+      navigate('/dashboard', { replace: true })
+    } catch (err) {
+      setFormError(errorMessage(err))
+    }
+  }
 
   return (
     <AuthCard title="Welcome back" subtitle="Log in to manage your links.">
@@ -90,6 +101,12 @@ export default function Login() {
             Continue with Google
           </a>
         </>
+      )}
+
+      {providers?.demo && (
+        <Button type="button" variant="secondary" className="mt-3 w-full" onClick={onDemo} loading={demo.isPending}>
+          Try the demo
+        </Button>
       )}
 
       <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">

@@ -132,6 +132,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log in to the demo account
+         * @description Signs you in to a shared, read-only account with sample links. 404 if this server has no demo account (create it with `make demo`).
+         */
+        post: operations["demo_login_auth_demo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/refresh": {
         parameters: {
             query?: never;
@@ -181,7 +201,7 @@ export interface paths {
         };
         /**
          * Available sign-in methods
-         * @description Lets the frontend show the Google button only when Google sign-in is configured.
+         * @description Lets the frontend show the Google and demo buttons only when they are set up.
          */
         get: operations["providers_auth_providers_get"];
         put?: never;
@@ -824,6 +844,8 @@ export interface components {
             has_password: boolean;
             /** Email Verified */
             email_verified: boolean;
+            /** Is Demo */
+            is_demo: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -1186,6 +1208,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description Too many requests; wait for `Retry-After` seconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    demo_login_auth_demo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Too many requests; wait for `Retry-After` seconds */
             429: {

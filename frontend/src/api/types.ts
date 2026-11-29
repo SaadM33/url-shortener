@@ -39,5 +39,5 @@ export type UserListParams = {
   offset?: number
 }
 
-export type Providers = { password: boolean; google: boolean }
+export type Providers = { password: boolean; google: boolean; demo: boolean }
 export type Detail = { detail: string }
