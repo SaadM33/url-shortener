@@ -47,6 +47,10 @@ def get_current_user(
     if not user.is_active:
         raise HTTPException(status_code=403, detail="account disabled")
 
+    # the shared demo account can look but not touch
+    if user.is_demo and request.method not in ("GET", "HEAD", "OPTIONS"):
+        raise HTTPException(status_code=403, detail="the demo account is read-only")
+
     return user
 
 

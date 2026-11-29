@@ -8,6 +8,7 @@ from app.models.user import User
 from app.core.security import create_session_token, create_verify_token, decode_access_token, hash_password, verify_password
 from app.core.config import settings
 from app.schemas.user import UserCreate, UserResponse, UserLogin, VerifyEmail
+from app.services.demo import find_demo_user
 from app.services.email import send_email
 from app.api.docs import errors
 
@@ -87,6 +88,15 @@ def login(data: UserLogin, response: Response, db: Session = Depends(get_db)):
     if not user.is_active:
         raise HTTPException(status_code=403, detail="account disabled")
 
+    set_auth_cookie(response, user)
+    return {"detail": "logged in"}
+
+
+@router.post("/auth/demo", dependencies=[Depends(limit_login)], tags=["Auth"], summary='Log in to the demo account', description='Signs you in to a shared, read-only account with sample links. 404 if this server has no demo account (create it with `make demo`).', responses=errors(404, 429))
+def demo_login(response: Response, db: Session = Depends(get_db)):
+    user = find_demo_user(db)
+    if not user:
+        raise HTTPException(status_code=404, detail="this server has no demo account")
     set_auth_cookie(response, user)
     return {"detail": "logged in"}
 

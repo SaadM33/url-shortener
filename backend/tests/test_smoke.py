@@ -162,3 +162,26 @@ def test_email_verification_gates_link_creation(make_client, monkeypatch):
     # once verified, asking again sends nothing
     client.post("/auth/resend-verification")
     assert len(sent) == 1
+
+
+def test_demo_account_is_read_only(make_client, session_factory):
+    from app.services.demo import seed_demo
+
+    visitor = make_client()
+    assert visitor.post("/auth/demo").status_code == 404
+    assert visitor.get("/auth/providers").json()["demo"] is False
+
+    with session_factory() as db:
+        seed_demo(db)
+        seed_demo(db)  # running it again resets rather than duplicates
+
+    assert visitor.get("/auth/providers").json()["demo"] is True
+    assert visitor.post("/auth/demo").status_code == 200
+    assert visitor.get("/auth/me").json()["is_demo"] is True
+    assert visitor.get("/urls").json()["total"] == 10
+    assert visitor.get("/urls/react-docs/stats").json()["total_clicks"] > 0
+
+    assert visitor.post("/urls", json={"url": URL}).status_code == 403
+    assert visitor.delete("/urls/react-docs").status_code == 403
+    assert visitor.patch("/auth/me", json={"username": "hacked"}).status_code == 403
+    assert visitor.post("/auth/logout").status_code == 200

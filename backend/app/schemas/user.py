@@ -22,6 +22,7 @@ class UserResponse(BaseModel):
 	role: str
 	has_password: bool
 	email_verified: bool
+	is_demo: bool
 
 	class Config:
 		from_attributes = True

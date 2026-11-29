@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, false, true
 
+from app.core.config import settings
 from app.db.base import Base
 
 class User(Base):
@@ -27,6 +28,10 @@ class User(Base):
 	email_verified = Column(Boolean, nullable=False, default=False, server_default=false())
 
 	created_at = Column(DateTime, default=datetime.now)
+
+	@property
+	def is_demo(self) -> bool:
+		return self.email == settings.DEMO_EMAIL
 
 	@property
 	def has_password(self) -> bool:

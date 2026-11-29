@@ -9,6 +9,7 @@ from app.api.routes.auth import set_auth_cookie
 from app.core.config import settings
 from app.db.session import get_db
 from app.models.user import User
+from app.services.demo import find_demo_user
 from app.api.docs import errors
 
 router = APIRouter()
@@ -61,9 +62,13 @@ def get_or_create_google_user(db: Session, sub: str, email: str, email_verified:
 
 
 @router.get("/auth/providers", tags=["Auth"], summary="Available sign-in methods",
-            description="Lets the frontend show the Google button only when Google sign-in is configured.")
-def providers():
-    return {"password": True, "google": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET)}
+            description="Lets the frontend show the Google and demo buttons only when they are set up.")
+def providers(db: Session = Depends(get_db)):
+    return {
+        "password": True,
+        "google": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET),
+        "demo": find_demo_user(db) is not None,
+    }
 
 
 def _back_to_login(error: str) -> RedirectResponse:
