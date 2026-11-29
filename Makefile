@@ -68,6 +68,9 @@ admin: ## Make a registered user an admin: make admin EMAIL=you@example.com
 	@test -n "$(EMAIL)" || (echo "usage: make admin EMAIL=you@example.com"; exit 1)
 	cd backend && $(PYTHON) -W ignore -m app.cli create-admin $(EMAIL)
 
+demo: ## Create (or reset) the read-only demo account with sample links
+	cd backend && $(PYTHON) -W ignore -m app.cli seed-demo
+
 ## Production (run these on the server; needs .env.production, see README)
 prod: ## Build and (re)start the production stack
 	$(PROD) up -d --build

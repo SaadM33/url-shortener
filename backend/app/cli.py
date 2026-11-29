@@ -1,4 +1,4 @@
-"""Small admin CLI. Usage: python -m app.cli create-admin EMAIL | purge-expired | api-docs"""
+"""Small admin CLI. Usage: python -m app.cli create-admin EMAIL | purge-expired | seed-demo | api-docs"""
 import argparse
 
 from app.db.session import SessionLocal
@@ -26,6 +26,7 @@ def main() -> None:
     sub.add_parser("create-admin", help="promote a user to admin").add_argument("email")
     sub.add_parser("remove-admin", help="demote an admin to user").add_argument("email")
     sub.add_parser("purge-expired", help="delete links that expired past the retention period")
+    sub.add_parser("seed-demo", help="create (or reset) the read-only demo account with sample links")
     sub.add_parser("api-docs", help="write docs/API.md and docs/openapi.json from the OpenAPI schema")
     args = parser.parse_args()
     if args.cmd == "api-docs":
@@ -43,6 +44,15 @@ def main() -> None:
         (docs / "API.md").write_text(render(spec))
         (docs / "openapi.json").write_text(json.dumps(spec, indent=2) + "\n")
         print(f"wrote {docs / 'API.md'} and {docs / 'openapi.json'}")
+        return
+    if args.cmd == "seed-demo":
+        from app.services.demo import seed_demo
+
+        db = SessionLocal()
+        try:
+            print(f"demo account {settings.DEMO_EMAIL} ready with {seed_demo(db)} links")
+        finally:
+            db.close()
         return
     if args.cmd == "purge-expired":
         deleted = run_cleanup_once()
