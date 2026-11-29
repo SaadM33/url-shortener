@@ -40,7 +40,7 @@ function Profile({ user }: { user: User }) {
 
   return (
     <Card>
-      <CardHeader title="Profile" description="How you appear in Shortly." />
+      <CardHeader title="Profile" description="How you appear in Hashly." />
       <form onSubmit={onSubmit} className="space-y-4 p-5" noValidate>
         <FormError message={formError} />
         <Field label="Email" hint="Your email can't be changed yet.">

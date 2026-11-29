@@ -1,4 +1,4 @@
-# Shortly frontend
+# Hashly frontend
 
 React + TypeScript single-page app for the URL shortener API.
 

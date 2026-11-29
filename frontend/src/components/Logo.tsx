@@ -7,7 +7,7 @@ export function Logo({ to = '/' }: { to?: string }) {
       <span className="grid size-8 place-items-center rounded-lg bg-indigo-600 text-white">
         <Link2 className="size-4" aria-hidden />
       </span>
-      Shortly
+      Hashly
     </Link>
   )
 }
