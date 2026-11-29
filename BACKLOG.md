@@ -48,6 +48,7 @@ Tests: keep minimal, a few smoke tests only.
 - [ ] Password-protected links (4)
 - [ ] Link metadata/tags (5)
 - [ ] Bulk create (6)
+- [x] Read-only demo account (`make demo`)
 - [ ] Guest links (9)
 - [ ] CSV export (18)
 - [ ] Audit log (23)

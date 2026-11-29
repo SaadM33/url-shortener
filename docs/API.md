@@ -81,6 +81,14 @@ JSON body:
 
 Responses: `200` Successful Response · `401` Not logged in, or the session expired · `403` Not allowed · `429` Too many requests; wait for `Retry-After` seconds · `422` validation error
 
+### `POST /auth/demo`
+
+**Log in to the demo account**
+
+Signs you in to a shared, read-only account with sample links. 404 if this server has no demo account (create it with `make demo`).
+
+Responses: `200` Successful Response · `404` Not found · `429` Too many requests; wait for `Retry-After` seconds
+
 ### `POST /auth/refresh` 🔒
 
 **Extend the session**
@@ -101,7 +109,7 @@ Responses: `200` Successful Response
 
 **Available sign-in methods**
 
-Lets the frontend show the Google button only when Google sign-in is configured.
+Lets the frontend show the Google and demo buttons only when they are set up.
 
 Responses: `200` Successful Response
 
@@ -697,6 +705,7 @@ Responses: `200` Successful Response
 | `role` | string | yes |  |
 | `has_password` | boolean | yes |  |
 | `email_verified` | boolean | yes |  |
+| `is_demo` | boolean | yes |  |
 
 <a id="verifyemail"></a>
 ### VerifyEmail

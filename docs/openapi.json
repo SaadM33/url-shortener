@@ -348,6 +348,32 @@
         }
       }
     },
+    "/auth/demo": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log in to the demo account",
+        "description": "Signs you in to a shared, read-only account with sample links. 404 if this server has no demo account (create it with `make demo`).",
+        "operationId": "demo_login_auth_demo_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "429": {
+            "description": "Too many requests; wait for `Retry-After` seconds"
+          }
+        }
+      }
+    },
     "/auth/refresh": {
       "post": {
         "tags": [
@@ -405,7 +431,7 @@
           "Auth"
         ],
         "summary": "Available sign-in methods",
-        "description": "Lets the frontend show the Google button only when Google sign-in is configured.",
+        "description": "Lets the frontend show the Google and demo buttons only when they are set up.",
         "operationId": "providers_auth_providers_get",
         "responses": {
           "200": {
@@ -2518,6 +2544,10 @@
           "email_verified": {
             "type": "boolean",
             "title": "Email Verified"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
           }
         },
         "type": "object",
@@ -2527,7 +2557,8 @@
           "username",
           "role",
           "has_password",
-          "email_verified"
+          "email_verified",
+          "is_demo"
         ],
         "title": "UserResponse"
       },
