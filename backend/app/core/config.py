@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     REQUIRE_EMAIL_VERIFICATION: bool = True
     VERIFY_TOKEN_EXPIRE_MINUTES: int = 24 * 60
 
-    # the shared read-only demo account (create it with `make demo`); .local can't be registered
+    # the shared demo account (create it with `make demo`); .local can't be registered
     DEMO_EMAIL: str = "demo@rift.local"
 
     COOKIE_NAME: str = "jwt_token"

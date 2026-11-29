@@ -26,7 +26,7 @@ def main() -> None:
     sub.add_parser("create-admin", help="promote a user to admin").add_argument("email")
     sub.add_parser("remove-admin", help="demote an admin to user").add_argument("email")
     sub.add_parser("purge-expired", help="delete links that expired past the retention period")
-    sub.add_parser("seed-demo", help="create (or reset) the read-only demo account with sample links")
+    sub.add_parser("seed-demo", help="create (or reset) the shared demo account with sample links")
     sub.add_parser("api-docs", help="write docs/API.md and docs/openapi.json from the OpenAPI schema")
     args = parser.parse_args()
     if args.cmd == "api-docs":

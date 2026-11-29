@@ -47,11 +47,13 @@ def get_current_user(
     if not user.is_active:
         raise HTTPException(status_code=403, detail="account disabled")
 
-    # the shared demo account can look but not touch
-    if user.is_demo and request.method not in ("GET", "HEAD", "OPTIONS"):
-        raise HTTPException(status_code=403, detail="the demo account is read-only")
-
     return user
+
+
+def forbid_demo(current_user: User = Depends(get_current_user)) -> None:
+    # everyone shares the demo account, so it can't be renamed, re-passworded or deleted
+    if current_user.is_demo:
+        raise HTTPException(status_code=403, detail="the demo account can't be changed")
 
 
 def require_admin(current_user: User = Depends(get_current_user)) -> User:

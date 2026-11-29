@@ -92,7 +92,7 @@ def login(data: UserLogin, response: Response, db: Session = Depends(get_db)):
     return {"detail": "logged in"}
 
 
-@router.post("/auth/demo", dependencies=[Depends(limit_login)], tags=["Auth"], summary='Log in to the demo account', description='Signs you in to a shared, read-only account with sample links. 404 if this server has no demo account (create it with `make demo`).', responses=errors(404, 429))
+@router.post("/auth/demo", dependencies=[Depends(limit_login)], tags=["Auth"], summary='Log in to the demo account', description='Signs you in to a shared demo account with sample links. It can create, edit and delete links, but its profile and password cannot be changed. 404 if this server has no demo account (create it with `make demo`).', responses=errors(404, 429))
 def demo_login(response: Response, db: Session = Depends(get_db)):
     user = find_demo_user(db)
     if not user:

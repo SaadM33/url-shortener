@@ -85,7 +85,7 @@ Responses: `200` Successful Response · `401` Not logged in, or the session expi
 
 **Log in to the demo account**
 
-Signs you in to a shared, read-only account with sample links. 404 if this server has no demo account (create it with `make demo`).
+Signs you in to a shared demo account with sample links. It can create, edit and delete links, but its profile and password cannot be changed. 404 if this server has no demo account (create it with `make demo`).
 
 Responses: `200` Successful Response · `404` Not found · `429` Too many requests; wait for `Retry-After` seconds
 

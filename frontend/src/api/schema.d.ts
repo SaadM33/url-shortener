@@ -143,7 +143,7 @@ export interface paths {
         put?: never;
         /**
          * Log in to the demo account
-         * @description Signs you in to a shared, read-only account with sample links. 404 if this server has no demo account (create it with `make demo`).
+         * @description Signs you in to a shared demo account with sample links. It can create, edit and delete links, but its profile and password cannot be changed. 404 if this server has no demo account (create it with `make demo`).
          */
         post: operations["demo_login_auth_demo_post"];
         delete?: never;

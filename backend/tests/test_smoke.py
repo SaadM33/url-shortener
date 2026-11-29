@@ -164,7 +164,7 @@ def test_email_verification_gates_link_creation(make_client, monkeypatch):
     assert len(sent) == 1
 
 
-def test_demo_account_is_read_only(make_client, session_factory):
+def test_demo_account_can_use_links_but_not_change_itself(make_client, session_factory):
     from app.services.demo import seed_demo
 
     visitor = make_client()
@@ -181,7 +181,10 @@ def test_demo_account_is_read_only(make_client, session_factory):
     assert visitor.get("/urls").json()["total"] == 10
     assert visitor.get("/urls/react-docs/stats").json()["total_clicks"] > 0
 
-    assert visitor.post("/urls", json={"url": URL}).status_code == 403
-    assert visitor.delete("/urls/react-docs").status_code == 403
+    assert visitor.post("/urls", json={"url": URL, "alias": "mine"}).status_code == 200
+    assert visitor.delete("/urls/mine").status_code == 200
+
     assert visitor.patch("/auth/me", json={"username": "hacked"}).status_code == 403
+    assert visitor.post("/auth/change-password", json={"current_password": "x", "new_password": "pw12345678"}).status_code == 403
+    assert visitor.request("DELETE", "/auth/me", json={"password": "x"}).status_code == 403
     assert visitor.post("/auth/logout").status_code == 200

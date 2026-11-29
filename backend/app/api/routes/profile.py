@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import forbid_demo, get_current_user
 from app.api.routes.auth import set_auth_cookie
 from app.core.config import settings
 from app.core.security import hash_password, verify_password
@@ -21,7 +21,7 @@ from app.api.docs import errors
 router = APIRouter()
 
 
-@router.patch("/auth/me", response_model=UserResponse, tags=["Account"], summary='Change username', description='Only the fields you send are changed.', responses=errors(401, 403, 409, 422))
+@router.patch("/auth/me", response_model=UserResponse, dependencies=[Depends(forbid_demo)], tags=["Account"], summary='Change username', description='Only the fields you send are changed.', responses=errors(401, 403, 409, 422))
 def update_profile(
     data: ProfileUpdate,
     db: Session = Depends(get_db),
@@ -37,7 +37,7 @@ def update_profile(
     return current_user
 
 
-@router.post("/auth/change-password", tags=["Account"], summary='Change password', description='Needs the current password (omit it only for Google-only accounts that have none). Other sessions are logged out; this one stays logged in.', responses=errors(400, 401, 403, 422))
+@router.post("/auth/change-password", dependencies=[Depends(forbid_demo)], tags=["Account"], summary='Change password', description='Needs the current password (omit it only for Google-only accounts that have none). Other sessions are logged out; this one stays logged in.', responses=errors(400, 401, 403, 422))
 def change_password(
     data: ChangePassword,
     response: Response,
@@ -55,7 +55,7 @@ def change_password(
     return {"detail": "password updated"}
 
 
-@router.delete("/auth/me", tags=["Account"], summary='Delete my account', description='Deletes the account and all its links and click history. Send `{"password": ...}` in the body. The last admin cannot delete themselves.', responses=errors(400, 401, 403))
+@router.delete("/auth/me", dependencies=[Depends(forbid_demo)], tags=["Account"], summary='Delete my account', description='Deletes the account and all its links and click history. Send `{"password": ...}` in the body. The last admin cannot delete themselves.', responses=errors(400, 401, 403))
 def delete_account(
     response: Response,
     data: DeleteAccount | None = None,
