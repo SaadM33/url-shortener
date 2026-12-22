@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     CLEANUP_INTERVAL_MINUTES: int = 60
     EXPIRED_LINK_RETENTION_DAYS: int = 30
 
+    # Vercel sets VERCEL=1 itself. Nothing runs between requests there, so a daily
+    # cron calls /internal/cleanup instead, sending CRON_SECRET as a bearer token.
+    VERCEL: bool = False
+    CRON_SECRET: str = ""
+
     # Rate limits (requests per minute), kept in Redis when REDIS_URL is set,
     # otherwise in this process's memory; see app/core/ratelimit.py
     REDIS_URL: str = ""

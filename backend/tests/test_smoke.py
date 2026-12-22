@@ -190,6 +190,14 @@ def test_demo_account_can_use_links_but_not_change_itself(make_client, session_f
     assert visitor.post("/auth/logout").status_code == 200
 
 
+def test_cleanup_endpoint_needs_the_cron_secret(make_client, monkeypatch):
+    client = make_client()
+    assert client.get("/internal/cleanup", headers={"Authorization": "Bearer "}).status_code == 401  # no secret set
+    monkeypatch.setattr("app.main.settings.CRON_SECRET", "s3cret")
+    assert client.get("/internal/cleanup").status_code == 401
+    assert client.get("/internal/cleanup", headers={"Authorization": "Bearer s3cret"}).json() == {"deleted": 0}
+
+
 def test_emails_ignore_case(make_client):
     make_client("alice")
     client = make_client()
