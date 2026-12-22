@@ -1,12 +1,17 @@
-from pydantic import BaseModel, EmailStr, Field
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, EmailStr, Field
 
 from app.schemas.url import DayCount, TopLink
+
+# Postgres compares case-sensitively, so store and look up emails in lowercase
+LowerEmail = Annotated[EmailStr, AfterValidator(str.lower)]
 
 # bcrypt ignores everything after 72 bytes, so cap there
 PasswordStr = Field(min_length=8, max_length=72)
 
 class UserCreate(BaseModel):
-	email: EmailStr
+	email: LowerEmail
 	password: str = PasswordStr
 	username: str
 
@@ -29,12 +34,12 @@ class UserResponse(BaseModel):
 
 
 class UserLogin(BaseModel):
-    email: EmailStr
+    email: LowerEmail
     password: str
 
 
 class ForgotPassword(BaseModel):
-    email: EmailStr
+    email: LowerEmail
 
 
 class ResetPassword(BaseModel):

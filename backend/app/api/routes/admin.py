@@ -39,7 +39,7 @@ def list_users(
     query = db.query(User)
     if q:
         like = f"%{q}%"
-        query = query.filter(or_(User.email.like(like), User.username.like(like)))
+        query = query.filter(or_(User.email.ilike(like), User.username.ilike(like)))
     if role:
         query = query.filter(User.role == role)
     if is_active is not None:

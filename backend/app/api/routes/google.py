@@ -49,6 +49,7 @@ def get_or_create_google_user(db: Session, sub: str, email: str, email_verified:
     if not email_verified:
         raise HTTPException(status_code=400, detail="Google email is not verified")
 
+    email = email.lower()
     user = db.query(User).filter(User.email == email).first()
     if user:
         user.google_sub = sub

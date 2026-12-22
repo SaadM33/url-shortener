@@ -10,7 +10,7 @@ from app.services.cleanup import run_cleanup_once
 def set_role(email: str, role: str) -> None:
     db = SessionLocal()
     try:
-        user = db.query(User).filter(User.email == email).first()
+        user = db.query(User).filter(User.email == email.lower()).first()
         if not user:
             raise SystemExit(f"No user with email {email}. Register (or sign in with Google) first.")
         user.role = role

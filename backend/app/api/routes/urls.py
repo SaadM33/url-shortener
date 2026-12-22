@@ -46,7 +46,7 @@ def filter_urls(query, search: str | None, status: str | None):
     """Shared by the user dashboard and the admin link list."""
     if search:
         like = f"%{search}%"
-        query = query.filter(or_(URL.long_url.like(like), URL.short_code.like(like)))
+        query = query.filter(or_(URL.long_url.ilike(like), URL.short_code.ilike(like)))
 
     now = utcnow()
     expired = or_(

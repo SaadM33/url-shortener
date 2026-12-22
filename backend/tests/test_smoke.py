@@ -188,3 +188,9 @@ def test_demo_account_can_use_links_but_not_change_itself(make_client, session_f
     assert visitor.post("/auth/change-password", json={"current_password": "x", "new_password": "pw12345678"}).status_code == 403
     assert visitor.request("DELETE", "/auth/me", json={"password": "x"}).status_code == 403
     assert visitor.post("/auth/logout").status_code == 200
+
+
+def test_emails_ignore_case(make_client):
+    make_client("alice")
+    client = make_client()
+    assert client.post("/auth/login", json={"email": "ALICE@Example.com", "password": "pw12345678"}).status_code == 200
