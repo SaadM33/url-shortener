@@ -1,20 +1,19 @@
 # Production stack for one server: `make prod`.
 # Reads .env, then .env.production (server only, never committed) which overrides it:
-#   DOMAIN, JWT_KEY, DB_PASSWORD, DB_ROOT_PASSWORD, SMTP_*, GOOGLE_* ...
+#   DOMAIN, JWT_KEY, DB_PASSWORD, SMTP_*, GOOGLE_* ...
 # https://DOMAIN serves the API and the short links, https://app.DOMAIN the web app.
 services:
   db:
-    image: mysql:8.4
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: url_shortener
-      MYSQL_USER: shortener
-      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.production}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env.production}
+      POSTGRES_DB: url_shortener
+      POSTGRES_USER: shortener
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.production}
     volumes:
-      - db_data:/var/lib/mysql
+      - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      test: ["CMD", "pg_isready", "-U", "shortener", "-d", "url_shortener"]
       interval: 5s
       timeout: 3s
       retries: 30
@@ -29,7 +28,7 @@ services:
     restart: unless-stopped
     env_file: [.env, .env.production]
     environment:
-      DATABASE_URL: mysql+pymysql://shortener:${DB_PASSWORD}@db:3306/url_shortener
+      DATABASE_URL: postgresql+psycopg://shortener:${DB_PASSWORD}@db:5432/url_shortener
       REDIS_URL: redis://redis:6379/0
       FRONTEND_URL: https://app.${DOMAIN:?set DOMAIN in .env.production}
       GOOGLE_REDIRECT_URI: https://${DOMAIN}/auth/google/callback
@@ -64,6 +63,6 @@ services:
       - web
 
 volumes:
-  db_data:
+  pg_data:
   caddy_data:
   caddy_config:

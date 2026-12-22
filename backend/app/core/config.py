@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 # the single .env at the repo root (absent inside containers, which get env vars instead)
@@ -57,6 +58,12 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_SECRET: str | None = None
     GOOGLE_REDIRECT_URI: str = "http://localhost:8100/auth/google/callback"
     FRONTEND_URL: str = "http://localhost:3100"
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def use_psycopg(cls, url: str) -> str:
+        # hosts like Neon hand out plain postgresql:// URLs; name the driver we install
+        return url.replace("postgresql://", "postgresql+psycopg://", 1)
 
     class Config:
         env_file = ENV_FILE

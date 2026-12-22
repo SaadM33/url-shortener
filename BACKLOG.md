@@ -1,6 +1,6 @@
 # Backlog
 
-Runs locally on WSL. Docker-compose for MySQL. `.env` stays as is. Frontend comes after the backend is done.
+Runs locally on WSL. Docker-compose for Postgres. `.env` stays as is. Frontend comes after the backend is done.
 Tests: keep minimal, a few smoke tests only.
 
 ## Phase 1: Foundations
@@ -28,7 +28,7 @@ Tests: keep minimal, a few smoke tests only.
 - [x] Site-wide stats (22)
 
 ## Phase 5: Platform
-- [x] Docker-compose for app + MySQL (28)
+- [x] Docker-compose for app + database (28)
 - [x] Minimal smoke tests + CI (27)
 - [x] In-memory rate limiting on login and link creation (24)
 

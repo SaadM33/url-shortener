@@ -1,17 +1,17 @@
 # Whole stack on your machine: `make up`. Ports and settings come from .env.
-#   web http://localhost:3100   api http://localhost:8100   MySQL :3308   Redis :6381
+#   web http://localhost:3100   api http://localhost:8100   Postgres :5434   Redis :6381
 services:
   db:
-    image: mysql:8.4
+    image: postgres:17-alpine
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: url_shortener
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: url_shortener
     ports:
-      - "3308:3306"
+      - "5434:5432"
     volumes:
-      - db_data:/var/lib/mysql
+      - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot", "--silent"]
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "url_shortener"]
       interval: 3s
       timeout: 3s
       retries: 30
@@ -26,7 +26,7 @@ services:
     env_file: .env
     environment:
       # inside the stack, services reach each other by name
-      DATABASE_URL: mysql+pymysql://root:root@db:3306/url_shortener
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/url_shortener
       REDIS_URL: redis://redis:6379/0
     ports:
       - "${API_PORT}:8000"
@@ -48,4 +48,4 @@ services:
       - api
 
 volumes:
-  db_data:
+  pg_data:
