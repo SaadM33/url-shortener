@@ -1,7 +1,7 @@
 # URL Shortener
 
 Short links with accounts, expiry, click analytics, QR codes and an admin area.
-FastAPI + MySQL backend, React frontend.
+FastAPI + PostgreSQL backend, React frontend.
 
 ```
 .env        the one settings file for everything (ports, database, keys)
@@ -24,11 +24,11 @@ Migrations run automatically when the API starts. Data lives in a Docker volume 
 
 ## Local development
 
-The app runs on your machine with hot reload; MySQL (`mysql-dev`, :3307) and Redis (`redis-dev`, :6380) run in Docker.
+The app runs on your machine with hot reload; Postgres (`pg-dev`, :5433) and Redis (`redis-dev`, :6380) run in Docker.
 
 ```bash
 make install   # once: Python and npm dependencies
-make api       # starts MySQL + Redis, applies migrations, runs the API on :8100
+make api       # starts Postgres + Redis, applies migrations, runs the API on :8100
 make web       # in another terminal: frontend on :3100
 ```
 
@@ -54,11 +54,37 @@ One file at the repo root, read by the backend, the frontend (`VITE_*` only) and
 | `DEMO_EMAIL` | demo@rift.local | The shared demo account (visitors can create and delete links, but not rename or delete the account). `make demo` creates it with sample links; the login page then shows "Try the demo". Re-run it to reset the data or refresh the dates |
 | `SMTP_HOST` (+ `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`) | unset | Without it, emails are printed in the API log |
 | `RATE_LIMIT_ENABLED`, `RATE_*_PER_MIN` | on | Login 10, register 5, forgot-password 3 per IP; link creation 30 per user (per minute) |
+| `CRON_SECRET` | empty | Protects `/internal/cleanup`, which Vercel's daily cron calls |
 | `CLEANUP_ENABLED`, `EXPIRED_LINK_RETENTION_DAYS`, `CLEANUP_INTERVAL_MINUTES` | on, 30, 60 | Deletes links that expired more than 30 days ago |
 
 `.env` is committed on purpose, so its keys are public: fine on your machine, never in production.
 
-## Deploying
+## Deploying on Vercel
+
+Two Vercel projects from this repo, a Neon Postgres database and an Upstash Redis.
+`https://DOMAIN` serves the API and the short links, `https://app.DOMAIN` the web app. They must share a domain or the login cookie won't be sent.
+
+1. Create the Neon database and the Upstash Redis, in the same region as the Vercel functions.
+2. Put Neon's connection string in `.env.production` (git ignores it) as `DATABASE_URL='postgresql://...'`, then create the tables and the demo account from your machine:
+   ```bash
+   (set -a; . ./.env.production; set +a; cd backend && alembic upgrade head && python3 -m app.cli seed-demo)
+   ```
+   Run the same command without `seed-demo` after adding a migration, before deploying the code that needs it.
+3. API project: root directory `backend`, domain `DOMAIN`, and these environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Neon's pooled connection string |
+   | `REDIS_URL` | Upstash's `rediss://` URL |
+   | `JWT_KEY`, `CRON_SECRET` | Two different values from `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
+   | `FRONTEND_URL` | `https://app.DOMAIN` |
+   | `COOKIE_SECURE` | `true` |
+   | `SMTP_*` | Your email provider. Without one, set `REQUIRE_EMAIL_VERIFICATION=false` or new users can't create links |
+
+4. Web project: root directory `frontend`, domain `app.DOMAIN`, and `VITE_API_URL=https://DOMAIN`.
+5. Check `https://DOMAIN/health`, then log in on `https://app.DOMAIN`.
+
+## Deploying on your own server
 
 `compose.prod.yml` runs everything on one server behind Caddy, which gets HTTPS certificates by itself.
 `https://DOMAIN` serves the API and the short links, `https://app.DOMAIN` the web app.
@@ -69,7 +95,6 @@ One file at the repo root, read by the backend, the frontend (`VITE_*` only) and
    DOMAIN=rift.link
    JWT_KEY=...            # new one: python3 -c "import secrets; print(secrets.token_urlsafe(48))"
    DB_PASSWORD=...        # same command, URL-safe characters only
-   DB_ROOT_PASSWORD=...
    SMTP_HOST=...          # optional: password-reset emails
    ```
 3. `make prod` to build and start, `make prod-logs` to watch, `make backup` for a database dump in `backups/`.
