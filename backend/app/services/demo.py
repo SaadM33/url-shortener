@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from app.api.routes.urls import generate_short_code
+from app.api.routes.urls import code_exists, generate_short_code
 from app.core.config import settings
 from app.models.click import Click
 from app.models.url import URL
@@ -55,7 +55,8 @@ def seed_demo(db: Session) -> int:
     for alias, target, age, clicks, extra in LINKS:
         link = URL(
             long_url=target,
-            short_code=alias or generate_short_code(),
+            # someone may have claimed the alias after a visitor deleted the demo link
+            short_code=alias if alias and not code_exists(db, alias) else generate_short_code(),
             owner_id=user.id,
             created_at=now - timedelta(days=age),
             is_active=extra.get("is_active", True),

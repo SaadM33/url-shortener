@@ -202,3 +202,20 @@ def test_emails_ignore_case(make_client):
     make_client("alice")
     client = make_client()
     assert client.post("/auth/login", json={"email": "ALICE@Example.com", "password": "pw12345678"}).status_code == 200
+
+
+def test_daily_cleanup_resets_the_demo(make_client, session_factory, monkeypatch):
+    from app.services.demo import seed_demo
+
+    with session_factory() as db:
+        seed_demo(db)
+    visitor = make_client()
+    visitor.post("/auth/demo")
+    visitor.post("/urls", json={"url": URL, "alias": "junk"})
+    visitor.delete("/urls/react-docs")
+    make_client("alice").post("/urls", json={"url": URL, "alias": "react-docs"})  # takes the freed alias
+
+    monkeypatch.setattr("app.main.settings.CRON_SECRET", "s3cret")
+    assert visitor.get("/internal/cleanup", headers={"Authorization": "Bearer s3cret"}).status_code == 200
+    assert visitor.get("/urls").json()["total"] == 10
+    assert visitor.get("/junk", follow_redirects=False).status_code == 404

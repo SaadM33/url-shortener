@@ -54,7 +54,7 @@ One file at the repo root, read by the backend, the frontend (`VITE_*` only) and
 | `DEMO_EMAIL` | demo@rift.local | The shared demo account (visitors can create and delete links, but not rename or delete the account). `make demo` creates it with sample links; the login page then shows "Try the demo". Re-run it to reset the data or refresh the dates |
 | `SMTP_HOST` (+ `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`) | unset | Without it, emails are printed in the API log |
 | `RATE_LIMIT_ENABLED`, `RATE_*_PER_MIN` | on | Login 10, register 5, forgot-password 3 per IP; link creation 30 per user (per minute) |
-| `CRON_SECRET` | empty | Protects `/internal/cleanup`, which Vercel's daily cron calls |
+| `CRON_SECRET` | empty | Protects `/internal/cleanup`, which Vercel's daily cron calls to delete old expired links and reset the demo account |
 | `CLEANUP_ENABLED`, `EXPIRED_LINK_RETENTION_DAYS`, `CLEANUP_INTERVAL_MINUTES` | on, 30, 60 | Deletes links that expired more than 30 days ago |
 
 `.env` is committed on purpose, so its keys are public: fine on your machine, never in production.

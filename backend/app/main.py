@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.db.session import get_db
 from app.api.docs import DESCRIPTION, TAGS
 from app.services.cleanup import cleanup_loop, purge_expired_links
+from app.services.demo import find_demo_user, seed_demo
 
 
 @asynccontextmanager
@@ -68,6 +69,8 @@ def cleanup(authorization: str = Header(""), db: Session = Depends(get_db)):
     expected = f"Bearer {settings.CRON_SECRET}"
     if not settings.CRON_SECRET or not secrets.compare_digest(authorization.encode(), expected.encode()):
         raise HTTPException(status_code=401, detail="not authorized")
+    if find_demo_user(db):
+        seed_demo(db)  # undo whatever visitors did to the shared demo
     return {"deleted": purge_expired_links(db, settings.EXPIRED_LINK_RETENTION_DAYS)}
 
 
