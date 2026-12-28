@@ -61,28 +61,30 @@ One file at the repo root, read by the backend, the frontend (`VITE_*` only) and
 
 ## Deploying on Vercel
 
-Two Vercel projects from this repo, a Neon Postgres database and an Upstash Redis.
-`https://DOMAIN` serves the API and the short links, `https://app.DOMAIN` the web app. They must share a domain or the login cookie won't be sent.
+Live setup: two Vercel projects in Frankfurt, `hashly-api` (this repo's `backend/`) and `hashly-web` (`frontend/`), with Neon Postgres and Upstash Redis added from Vercel's Marketplace.
+`https://hashly.tech` serves the API and the short links, `https://app.hashly.tech` the web app. They must share a domain or the login cookie won't be sent.
 
-1. Create the Neon database and the Upstash Redis, in the same region as the Vercel functions.
-2. Put Neon's connection string in `.env.production` (git ignores it) as `DATABASE_URL='postgresql://...'`, then create the tables and the demo account from your machine:
-   ```bash
-   (set -a; . ./.env.production; set +a; cd backend && alembic upgrade head && python3 -m app.cli seed-demo)
-   ```
-   Run the same command without `seed-demo` after adding a migration, before deploying the code that needs it.
-3. API project: root directory `backend`, domain `DOMAIN`, and these environment variables:
+Deploy a change (once per computer: `npx vercel login`, then `npx vercel link` in each folder):
 
-   | Variable | Value |
-   |---|---|
-   | `DATABASE_URL` | Neon's pooled connection string |
-   | `REDIS_URL` | Upstash's `rediss://` URL |
-   | `JWT_KEY`, `CRON_SECRET` | Two different values from `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
-   | `FRONTEND_URL` | `https://app.DOMAIN` |
-   | `COOKIE_SECURE` | `true` |
-   | `SMTP_*` | Your email provider. Without one, set `REQUIRE_EMAIL_VERIFICATION=false` or new users can't create links |
+```bash
+cd backend && npx vercel env run -e production -- alembic upgrade head   # only after adding a migration
+cd backend && npx vercel deploy --prod
+cd frontend && npx vercel deploy --prod
+```
 
-4. Web project: root directory `frontend`, domain `app.DOMAIN`, and `VITE_API_URL=https://DOMAIN`.
-5. Check `https://DOMAIN/health`, then log in on `https://app.DOMAIN`.
+Settings on `hashly-api`:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL`, `REDIS_URL` | Added by the Neon and Upstash integrations |
+| `JWT_KEY`, `CRON_SECRET` | Two different values from `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `FRONTEND_URL` | `https://app.hashly.tech` |
+| `COOKIE_SECURE` | `true` |
+| `REQUIRE_EMAIL_VERIFICATION` | `false` until `SMTP_*` is set, or new users can't create links |
+
+`hashly-web` needs only `VITE_API_URL=https://hashly.tech`.
+
+To reset the demo by hand: `cd backend && npx vercel env run -e production -- python3 -m app.cli seed-demo` (Vercel's daily cron does it too).
 
 ## Deploying on your own server
 
